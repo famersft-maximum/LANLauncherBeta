@@ -1,0 +1,256 @@
+<Window x:Class="LANLauncher.GameProfilesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Игровые профили" Width="1040" Height="700" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None" AllowsTransparency="True" ResizeMode="NoResize" Background="Transparent"
+        Foreground="{DynamicResource TextMain}" FontFamily="{DynamicResource AppFont}" Icon="Assets/logo.png"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        PreviewKeyDown="Window_PreviewKeyDown" Closed="Window_Closed">
+    <Border CornerRadius="{DynamicResource WindowRadius}" Background="{DynamicResource WindowBrush}"
+            BorderBrush="{DynamicResource Edge}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Шапка -->
+            <Grid Grid.Row="0" Margin="30,22,18,0" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Игровые профили" FontSize="26" FontWeight="Bold"/>
+                    <TextBlock Text="Для каждой игры: свой экран, частота и виджеты. Закрыл игру — всё вернулось как было."
+                               Foreground="{DynamicResource TextMuted}" Margin="0,4,0,0"/>
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource CloseControl}" Width="34" Height="28" VerticalAlignment="Top"
+                        Click="Close_Click" ToolTip="Закрыть">
+                    <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="{DynamicResource TextSoft}" StrokeThickness="1.4" Stretch="None"/>
+                </Button>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="30,22,30,26">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="290"/>
+                    <ColumnDefinition Width="22"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- ===== Список игр ===== -->
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="ИГРЫ" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Accent}" Margin="2,0,0,10"/>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <ItemsControl x:Name="ProfileList" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource PlainButton}" Tag="{Binding Key}" Margin="0,0,6,8" Click="Row_Click">
+                                            <Border x:Name="Row" CornerRadius="{DynamicResource ButtonRadius}" Padding="14,11"
+                                                    Background="{DynamicResource ControlBrush}"
+                                                    BorderBrush="{DynamicResource Edge}" BorderThickness="1">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource TextMuted}"
+                                                               TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </Button>
+                                        <DataTemplate.Triggers>
+                                            <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource EdgeStrong}"/>
+                                            </Trigger>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource AccentTint}"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock x:Name="ListHint" Text="Пока пусто. Добавь игру ниже." Foreground="{DynamicResource TextMuted}"
+                                       TextWrapping="Wrap" Margin="2,4,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <StackPanel Grid.Row="2" Margin="0,12,6,0">
+                        <ComboBox x:Name="LibraryBox" SelectionChanged="LibraryBox_SelectionChanged" Margin="0,0,0,8"/>
+                        <Button Content="Выбрать .exe…" Click="AddExe_Click" Margin="0,0,0,8" HorizontalAlignment="Stretch"/>
+                        <Button Style="{StaticResource AccentButton}" Content="Шаблон: CS2 в 4:3" Click="AddCs2_Click"
+                                HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- ===== Редактор профиля ===== -->
+                <Grid Grid.Column="2">
+                    <TextBlock x:Name="EmptyHint" Text="Выбери игру слева или добавь новую.&#x0A;Например, шаблон CS2: экран станет 4:3 и в Windows, и в игре."
+                               Foreground="{DynamicResource TextMuted}" FontSize="15" TextWrapping="Wrap"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/>
+
+                    <ScrollViewer x:Name="EditorPanel" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
+                        <StackPanel Margin="0,0,10,0">
+
+                            <Border Background="{DynamicResource SoftPanelBrush}" BorderBrush="{DynamicResource Edge}" BorderThickness="1"
+                                    CornerRadius="{DynamicResource CardRadius}" Padding="22">
+                                <StackPanel>
+                                    <TextBlock Text="Игра" FontSize="16" FontWeight="Bold"/>
+                                    <TextBlock Text="Название" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="2,14,0,6"/>
+                                    <TextBox x:Name="NameBox" TextChanged="NameBox_TextChanged" LostFocus="NameBox_LostFocus"/>
+
+                                    <TextBlock Text="Что запускать" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="2,14,0,6"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="PathText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource TextSoft}" Margin="2,0,12,0"/>
+                                        <Button Grid.Column="1" Content="Изменить…" Click="Browse_Click" Padding="14,8"/>
+                                    </Grid>
+
+                                    <TextBlock Text="Процесс игры (чтобы понять, что игра закрылась)" FontSize="12"
+                                               Foreground="{DynamicResource TextMuted}" Margin="2,14,0,6"/>
+                                    <TextBox x:Name="ProcessBox" TextChanged="ProcessBox_TextChanged"/>
+                                    <TextBlock Text="Имя без .exe: оно есть в Диспетчере задач на вкладке «Подробности». Для CS2 это cs2. Для Steam-игр можно оставить пустым."
+                                               FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="2,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{DynamicResource SoftPanelBrush}" BorderBrush="{DynamicResource Edge}" BorderThickness="1"
+                                    CornerRadius="{DynamicResource CardRadius}" Padding="22" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Экран на время игры" FontSize="16" FontWeight="Bold"/>
+                                            <TextBlock Text="Windows переключится в этот режим перед запуском и вернётся в прежний после закрытия игры."
+                                                       FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="ChangeDisplayToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                                  VerticalAlignment="Center" Click="ChangeDisplayToggle_Click"/>
+                                    </Grid>
+
+                                    <StackPanel x:Name="DisplayPanel" Margin="0,16,0,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Показывать только 4:3" VerticalAlignment="Center" FontSize="13"/>
+                                            <CheckBox x:Name="Only43Toggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                                      VerticalAlignment="Center" Click="Only43Toggle_Click"/>
+                                        </Grid>
+
+                                        <Grid Margin="0,14,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="14"/>
+                                                <ColumnDefinition Width="150"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="Разрешение" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="2,0,0,6"/>
+                                                <ComboBox x:Name="ResolutionBox" SelectionChanged="ResolutionBox_SelectionChanged"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="Частота" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="2,0,0,6"/>
+                                                <ComboBox x:Name="RefreshBox" SelectionChanged="RefreshBox_SelectionChanged"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <TextBlock Text="Как заполнять экран" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="2,14,0,6"/>
+                                        <ComboBox x:Name="ScalingBox" SelectionChanged="ScalingBox_SelectionChanged">
+                                            <ComboBoxItem Content="Растянуть на весь экран (4:3 без чёрных полос)" Tag="Stretch"/>
+                                            <ComboBoxItem Content="Чёрные полосы по бокам" Tag="Center"/>
+                                            <ComboBoxItem Content="Как настроено в драйвере видеокарты" Tag="Default"/>
+                                        </ComboBox>
+                                        <TextBlock Text="Растягивание делает драйвер видеокарты. Если картинка осталась с полосами, включи масштабирование «Во весь экран» в панели NVIDIA / AMD."
+                                                   FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="2,6,0,0"/>
+
+                                        <Separator Margin="0,18,0,14"/>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                                <TextBlock Text="Передать то же разрешение игре" FontSize="14" FontWeight="SemiBold"/>
+                                                <TextBlock Text="Добавит -fullscreen -w -h -freq при запуске, чтобы игра тоже открылась в этом режиме (подходит для CS2 и других игр на Source)."
+                                                           FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            </StackPanel>
+                                            <CheckBox x:Name="PassToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                                      VerticalAlignment="Center" Click="PassToggle_Click"/>
+                                        </Grid>
+                                    </StackPanel>
+
+                                    <TextBlock Text="Свои параметры запуска" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="2,16,0,6"/>
+                                    <TextBox x:Name="ArgsBox" TextChanged="ArgsBox_TextChanged"/>
+                                    <TextBlock Text="Например: -novid -console" FontSize="11" Foreground="{DynamicResource TextMuted}" Margin="2,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{DynamicResource SoftPanelBrush}" BorderBrush="{DynamicResource Edge}" BorderThickness="1"
+                                    CornerRadius="{DynamicResource CardRadius}" Padding="22" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Виджеты в этой игре" FontSize="16" FontWeight="Bold"/>
+                                            <TextBlock Text="На время игры включит или выключит виджеты, а потом вернёт, как было."
+                                                       FontSize="11" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="WidgetsToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                                  VerticalAlignment="Center" Click="WidgetsToggle_Click"/>
+                                    </Grid>
+
+                                    <StackPanel x:Name="WidgetsPanel" Margin="0,14,0,0">
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="Производительность (FPS, CPU, GPU)" VerticalAlignment="Center" FontSize="13"/>
+                                            <CheckBox x:Name="PerfToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}" Click="WidgetOption_Click"/>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="Прицел" VerticalAlignment="Center" FontSize="13"/>
+                                            <CheckBox x:Name="CrosshairToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}" Click="WidgetOption_Click"/>
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="Сеть (пинг)" VerticalAlignment="Center" FontSize="13"/>
+                                            <CheckBox x:Name="NetToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}" Click="WidgetOption_Click"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Действия -->
+                            <WrapPanel Margin="0,18,0,0">
+                                <Button x:Name="LaunchButton" Style="{StaticResource AccentButton}" Content="Запустить с профилем"
+                                        Padding="22,12" Margin="0,0,10,10" Click="Launch_Click"/>
+                                <Button x:Name="TestButton" Content="Проверить режим" Padding="18,12" Margin="0,0,10,10" Click="Test_Click"/>
+                                <Button x:Name="DeleteButton" Content="Удалить профиль" Padding="18,12" Margin="0,0,10,10"
+                                        Background="#35D96C6C" BorderBrush="#65FF8888" Click="Delete_Click"/>
+                            </WrapPanel>
+                            <TextBlock x:Name="StatusText" TextWrapping="Wrap" Foreground="{DynamicResource TextSoft}" Margin="2,2,0,10"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

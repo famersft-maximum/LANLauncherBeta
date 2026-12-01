@@ -1,0 +1,26 @@
+<Window x:Class="LANLauncher.SessionOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LANLauncher — сессия"
+        SizeToContent="WidthAndHeight" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ShowActivated="False" Topmost="True" ResizeMode="NoResize"
+        FontFamily="{DynamicResource AppFont}" Foreground="{DynamicResource TextMain}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown" SizeChanged="Window_SizeChanged">
+    <Border x:Name="Card" CornerRadius="14" Background="{DynamicResource DeepBrushE6}" BorderBrush="{DynamicResource EdgeStrong}"
+            BorderThickness="1" Padding="16,12" Margin="2">
+        <Border.LayoutTransform>
+            <ScaleTransform x:Name="Scale" ScaleX="1" ScaleY="1"/>
+        </Border.LayoutTransform>
+        <StackPanel MinWidth="170" MaxWidth="260">
+            <TextBlock Text="В ИГРЕ" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Accent}"/>
+            <TextBlock x:Name="GameText" Text="Нет запущенной игры" FontSize="14" FontWeight="SemiBold"
+                       TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+            <TextBlock x:Name="TimerText" Text="0:00:00" FontSize="28" FontWeight="Bold" Margin="0,4,0,0"/>
+            <Border x:Name="BreakNote" Visibility="Collapsed" Margin="0,8,0,0" Padding="10,6" CornerRadius="9"
+                    Background="{DynamicResource AccentTint}" BorderBrush="{DynamicResource Accent}" BorderThickness="1">
+                <TextBlock Text="Пора сделать перерыв: разомни руки и посмотри вдаль" FontSize="12" TextWrapping="Wrap"/>
+            </Border>
+        </StackPanel>
+    </Border>
+</Window>

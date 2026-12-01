@@ -1,0 +1,9 @@
+<Window x:Class="LANLauncher.CrosshairWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LANLauncher — прицел"
+        SizeToContent="WidthAndHeight" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ShowActivated="False" Topmost="True" ResizeMode="NoResize" IsHitTestVisible="False"
+        SizeChanged="Window_SizeChanged">
+    <Canvas x:Name="Surface" Width="120" Height="120" IsHitTestVisible="False"/>
+</Window>

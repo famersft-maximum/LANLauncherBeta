@@ -1,0 +1,84 @@
+<Window x:Class="LANLauncher.GameOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:LANLauncher"
+        Title="LANLauncher — меню" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ShowActivated="False" Topmost="True" ResizeMode="NoResize" WindowStartupLocation="Manual"
+        Foreground="{DynamicResource TextMain}" FontFamily="{DynamicResource AppFont}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Grid x:Name="Root" Opacity="0">
+        <Rectangle Fill="{DynamicResource DeepBrushC0}" MouseLeftButtonDown="Backdrop_MouseLeftButtonDown"/>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="470"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Меню -->
+            <Border Grid.Column="0" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource EdgeStrong}"
+                    BorderThickness="0,0,1,0" Padding="34,40,34,30">
+                <Border.RenderTransform><TranslateTransform x:Name="PanelShift" X="-470"/></Border.RenderTransform>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,30">
+                        <Image Source="Assets/logo.png" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="LANLauncher" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,2"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="PageTitle" Text="МЕНЮ" FontSize="13" FontWeight="Bold"
+                                   Foreground="{DynamicResource Accent}" Margin="4,0,0,14"/>
+                        <StackPanel x:Name="MenuHost"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2">
+                        <TextBlock x:Name="StatusText" FontSize="13" Foreground="{DynamicResource TextSoft}" TextWrapping="Wrap" Margin="4,0,0,8"/>
+                        <TextBlock Text="A — выбрать    B — назад    Вид + Меню — закрыть" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="4,0,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Что сейчас играет -->
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left" MaxWidth="640" Margin="56,0,40,0">
+                <TextBlock Text="СЕЙЧАС ИГРАЕТЕ" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource Accent}"/>
+                <TextBlock x:Name="GameTitle" FontSize="42" FontWeight="ExtraBold" TextWrapping="Wrap" MaxHeight="130"
+                           TextTrimming="CharacterEllipsis" Margin="0,8,0,0"/>
+                <TextBlock x:Name="GameSource" FontSize="15" Foreground="{DynamicResource TextSoft}" Margin="0,6,0,0"/>
+
+                <Border Background="{DynamicResource DeepBrushB0}" BorderBrush="{DynamicResource Edge}" BorderThickness="1"
+                        CornerRadius="{DynamicResource CardRadius}" Padding="22,18" Margin="0,22,0,0">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="В этой сессии" Foreground="{DynamicResource TextMuted}" FontSize="14"/>
+                            <TextBlock x:Name="SessionText" Grid.Column="1" FontSize="14" FontWeight="SemiBold"/>
+                        </Grid>
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="Всего наиграно" Foreground="{DynamicResource TextMuted}" FontSize="14"/>
+                            <TextBlock x:Name="TotalText" Grid.Column="1" FontSize="14" FontWeight="SemiBold"/>
+                        </Grid>
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="Экран" Foreground="{DynamicResource TextMuted}" FontSize="14"/>
+                            <TextBlock x:Name="ModeText" Grid.Column="1" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        </Grid>
+                        <TextBlock x:Name="ExtraText" Visibility="Collapsed" FontSize="13" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextSoft}" LineHeight="22" Margin="0,16,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Padding="16,12" Background="{DynamicResource DeepBrush9A}" BorderBrush="{DynamicResource Edge}" BorderThickness="1"
+                        CornerRadius="20" Margin="0,16,0,0">
+                    <local:NowPlayingControl Mode="Bar"/>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

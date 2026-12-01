@@ -1,0 +1,368 @@
+<Window x:Class="LANLauncher.BigPictureWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:LANLauncher"
+        Title="LANLauncher — Big Picture" Width="1280" Height="720"
+        WindowStartupLocation="Manual" WindowStyle="None" ResizeMode="NoResize" Background="{DynamicResource DeepBrushFF}"
+        Foreground="{DynamicResource TextMain}" FontFamily="{DynamicResource AppFont}" Icon="Assets/logo.png" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Auto"
+        Loaded="Window_Loaded" Activated="Window_Activated"
+        PreviewKeyDown="Window_PreviewKeyDown" PreviewMouseWheel="Window_PreviewMouseWheel"
+        PreviewMouseMove="Window_PreviewMouseMove">
+    <Window.Resources>
+        <!-- Плитка игры -->
+        <Style x:Key="BpTile" TargetType="Button">
+            <Setter Property="Width" Value="200"/>
+            <Setter Property="Height" Value="290"/>
+            <Setter Property="Margin" Value="12,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMain}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform><ScaleTransform x:Name="Scale" ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
+                            <!-- Мягкое свечение вокруг выбранной плитки -->
+                            <Border x:Name="Glow" Margin="-30" CornerRadius="46" Opacity="0" IsHitTestVisible="False">
+                                <Border.Background>
+                                    <RadialGradientBrush>
+                                        <GradientStop Color="{DynamicResource AccentGlowColor}" Offset="0.55"/>
+                                        <GradientStop Color="{DynamicResource AccentGlowFade}" Offset="1"/>
+                                    </RadialGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <ContentPresenter/>
+                            <Border x:Name="Ring" CornerRadius="{DynamicResource CardRadius}" BorderBrush="Transparent"
+                                    BorderThickness="3" IsHitTestVisible="False"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Scale" Storyboard.TargetProperty="ScaleX" To="1.1" Duration="0:0:0.22">
+                                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="Scale" Storyboard.TargetProperty="ScaleY" To="1.1" Duration="0:0:0.22">
+                                                <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.3"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Scale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.2"/>
+                                            <DoubleAnimation Storyboard.TargetName="Scale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.2"/>
+                                            <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Вкладка сверху -->
+        <Style x:Key="BpTab" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" CornerRadius="22" Padding="26,10" Background="Transparent"
+                                BorderBrush="Transparent" BorderThickness="2">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentTint}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextMain}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Пункт меню -->
+        <Style x:Key="BpMenuItem" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource TextMain}"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="16" Padding="18,15" Background="#18FFFFFF"
+                                BorderBrush="Transparent" BorderThickness="2">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="40"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Path x:Name="Ico" Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Stroke="{DynamicResource TextSoft}" StrokeThickness="1.8"
+                                      Width="22" Height="22" Stretch="Uniform" StrokeLineJoin="Round" StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                <ContentPresenter Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentTint}"/>
+                                <Setter TargetName="Ico" Property="Stroke" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource EdgeStrong}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <!-- ===== Фон: размытая обложка выбранной игры ===== -->
+        <Grid IsHitTestVisible="False">
+            <Rectangle Fill="{DynamicResource Accent}" Width="1500" Height="1100" HorizontalAlignment="Left"
+                       VerticalAlignment="Top" Margin="-420,-480,0,0" Opacity="0.20">
+                <Rectangle.OpacityMask>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#FF000000" Offset="0"/>
+                        <GradientStop Color="#00000000" Offset="1"/>
+                    </RadialGradientBrush>
+                </Rectangle.OpacityMask>
+            </Rectangle>
+            <Image x:Name="BackdropA" Stretch="UniformToFill" Opacity="0"
+                   RenderTransformOrigin="0.5,0.5">
+                <Image.RenderTransform><ScaleTransform x:Name="ZoomA" ScaleX="1.2" ScaleY="1.2"/></Image.RenderTransform>
+            </Image>
+            <Image x:Name="BackdropB" Stretch="UniformToFill" Opacity="0"
+                   RenderTransformOrigin="0.5,0.5">
+                <Image.RenderTransform><ScaleTransform x:Name="ZoomB" ScaleX="1.2" ScaleY="1.2"/></Image.RenderTransform>
+            </Image>
+            <Rectangle>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="{DynamicResource DeepF0}" Offset="0"/>
+                        <GradientStop Color="{DynamicResource Deep8C}" Offset="0.6"/>
+                        <GradientStop Color="{DynamicResource Deep59}" Offset="1"/>
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <Rectangle>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="{DynamicResource Deep40}" Offset="0"/>
+                        <GradientStop Color="{DynamicResource Deep00}" Offset="0.4"/>
+                        <GradientStop Color="{DynamicResource DeepE6}" Offset="1"/>
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+        </Grid>
+
+        <!-- ===== Содержимое ===== -->
+        <Grid x:Name="Stage" Opacity="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Верхняя панель -->
+            <Grid Grid.Row="0" Margin="64,34,64,0">
+                <Grid.RenderTransform><TranslateTransform x:Name="RevealTop"/></Grid.RenderTransform>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="Assets/logo.png" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock Text="LANLauncher" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,2"/>
+                    <TextBlock Text="BIG PICTURE" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Accent}"
+                               VerticalAlignment="Center" Margin="12,3,0,0"/>
+                </StackPanel>
+
+                <StackPanel x:Name="TabsPanel" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                    <RadioButton x:Name="TabAll" Style="{StaticResource BpTab}" Content="Все игры" IsChecked="True" Click="TabAll_Click"/>
+                    <RadioButton x:Name="TabFav" Style="{StaticResource BpTab}" Content="Избранное" Click="TabFav_Click"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse x:Name="PadDot" Width="9" Height="9" Fill="{DynamicResource TextMuted}" VerticalAlignment="Center"
+                             Margin="0,0,8,0"/>
+                    <TextBlock x:Name="PadText" Text="Клавиатура и мышь" FontSize="13" Foreground="{DynamicResource TextMuted}"
+                               VerticalAlignment="Center" Margin="0,0,26,0"/>
+                    <TextBlock x:Name="ClockText" Text="00:00" FontSize="24" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Выбранная игра -->
+            <Grid Grid.Row="1" Margin="90,0,90,8">
+                <Grid.RenderTransform><TranslateTransform x:Name="RevealHero"/></Grid.RenderTransform>
+                <StackPanel x:Name="HeroPanel" VerticalAlignment="Bottom" MaxWidth="900" HorizontalAlignment="Left">
+                    <StackPanel.RenderTransform><TranslateTransform x:Name="HeroShift"/></StackPanel.RenderTransform>
+                    <TextBlock x:Name="HeroSource" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource Accent}"/>
+                    <TextBlock x:Name="HeroTitle" FontSize="58" FontWeight="ExtraBold" TextWrapping="Wrap" MaxHeight="150"
+                               TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
+                    <TextBlock x:Name="HeroMeta" FontSize="16" Foreground="{DynamicResource TextSoft}" Margin="0,8,0,0"/>
+                    <StackPanel x:Name="HeroActions" Orientation="Horizontal" Margin="0,22,0,0">
+                        <Button x:Name="HeroPlay" Style="{StaticResource AccentButton}" Content="Играть" FontSize="17"
+                                Padding="34,14" Click="HeroPlay_Click"/>
+                        <Button x:Name="HeroFavorite" Content="В избранное" FontSize="17" Padding="28,14" Margin="12,0,0,0"
+                                Click="HeroFavorite_Click"/>
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock x:Name="CounterText" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"
+                           HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,14"/>
+                <TextBlock x:Name="EmptyText" FontSize="22" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"
+                           HorizontalAlignment="Left" VerticalAlignment="Bottom" Visibility="Collapsed"/>
+            </Grid>
+
+            <!-- Карусель игр -->
+            <Grid x:Name="TilesViewport" Grid.Row="2" Height="372" ClipToBounds="True">
+                <Grid.RenderTransform><TranslateTransform x:Name="RevealTiles"/></Grid.RenderTransform>
+                <!-- Canvas не «обрезает» ленту по ширине экрана (в обычных панелях WPF прячет всё, что не поместилось) -->
+                <Canvas>
+                <ItemsControl x:Name="TilesControl" Canvas.Left="0" Canvas.Top="0" Height="372" Focusable="False">
+                    <ItemsControl.RenderTransform><TranslateTransform x:Name="TilesShift"/></ItemsControl.RenderTransform>
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" VerticalAlignment="Center"/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource BpTile}" Tag="{Binding}" Click="Tile_Click"
+                                    Loaded="Tile_Loaded" Unloaded="Tile_Unloaded" MouseEnter="Tile_MouseEnter">
+                                <Border CornerRadius="{DynamicResource CardRadius}" Background="{Binding CoverBackground}"
+                                        BorderBrush="{DynamicResource Edge}" BorderThickness="1">
+                                    <Grid>
+                                        <!-- Заглушка для игр без картинки -->
+                                        <Grid Visibility="{Binding NoCover, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{Binding Initial}" FontSize="104" FontWeight="Bold" Foreground="#2EFFFFFF"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,40"/>
+                                            <Border Width="76" Height="76" CornerRadius="20" Background="#7A000000" Margin="0,0,0,40"
+                                                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                    Visibility="{Binding HasIcon, Converter={StaticResource BoolToVis}}">
+                                                <Image Source="{Binding Icon}" Width="48" Height="48" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                            </Border>
+                                        </Grid>
+                                        <Border CornerRadius="{DynamicResource CardRadius}">
+                                            <Border.Background>
+                                                <ImageBrush ImageSource="{Binding Cover}" Stretch="{Binding CoverStretch}"/>
+                                            </Border.Background>
+                                        </Border>
+                                        <Border VerticalAlignment="Bottom" Height="120" CornerRadius="0,0,17,17">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                    <GradientStop Color="#00000000" Offset="0"/>
+                                                    <GradientStop Color="#F0000000" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap"
+                                                       TextTrimming="CharacterEllipsis" MaxHeight="46" VerticalAlignment="Bottom"
+                                                       Foreground="#FFFFF4E8" Margin="14,0,14,14"/>
+                                        </Border>
+                                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,10,0" Padding="8,5"
+                                                CornerRadius="10" Background="#B0000000"
+                                                Visibility="{Binding Favorite, Converter={StaticResource BoolToVis}}">
+                                            <Path Data="{StaticResource IconStar}" Fill="{DynamicResource Accent}" Width="15" Height="15" Stretch="Uniform"/>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                </Canvas>
+            </Grid>
+
+            <!-- Нижняя панель: плеер и подсказки -->
+            <Grid Grid.Row="3" Margin="64,20,64,34">
+                <Grid.RenderTransform><TranslateTransform x:Name="RevealBar"/></Grid.RenderTransform>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border x:Name="BarPlayerHost" Padding="16,12" Background="{DynamicResource DeepBrush9A}" BorderBrush="{DynamicResource Edge}" BorderThickness="1"
+                        CornerRadius="20" MaxWidth="780" HorizontalAlignment="Left">
+                    <local:NowPlayingControl x:Name="BarPlayer" Mode="Bar"/>
+                </Border>
+                <StackPanel x:Name="HintsPanel" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0,0,0"/>
+            </Grid>
+        </Grid>
+
+        <!-- Уведомление -->
+        <Border x:Name="BpToast" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                Margin="0,0,0,150" Padding="26,14" CornerRadius="18" Background="{DynamicResource DeepBrushEE}"
+                BorderBrush="{DynamicResource AccentMuted}" BorderThickness="1" IsHitTestVisible="False">
+            <TextBlock x:Name="BpToastText" FontSize="17" FontWeight="SemiBold"/>
+        </Border>
+
+        <!-- ===== Меню (Start / Esc) ===== -->
+        <Grid x:Name="MenuOverlay" Visibility="Collapsed" Opacity="0">
+            <Rectangle Fill="{DynamicResource BackdropBrush}" MouseLeftButtonDown="MenuBackdrop_MouseLeftButtonDown"/>
+            <Border Width="440" HorizontalAlignment="Left" Background="{DynamicResource PanelBrush}"
+                    BorderBrush="{DynamicResource EdgeStrong}" BorderThickness="0,0,1,0" Padding="34,44,34,30">
+                <Border.RenderTransform><TranslateTransform x:Name="MenuShift" X="-440"/></Border.RenderTransform>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="Assets/logo.png" Width="44" Height="44" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="LANLauncher" FontSize="21" FontWeight="Bold"/>
+                            <TextBlock Text="BIG PICTURE" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Accent}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                        <TextBlock Text="МЕНЮ" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" Margin="6,0,0,14"/>
+                        <Button x:Name="MenuReturn" Style="{StaticResource BpMenuItem}" Content="Вернуться в лаунчер" Click="Menu_Click"
+                                Tag="M3,11 L12,3 L21,11 M5,10 V20 H19 V10"/>
+                        <Button x:Name="MenuSleep" Style="{StaticResource BpMenuItem}" Content="Спящий режим" Click="Menu_Click"
+                                Tag="M20,14 A8,8 0 1 1 10,4 A6,6 0 0 0 20,14 Z"/>
+                        <Button x:Name="MenuRestart" Style="{StaticResource BpMenuItem}" Content="Перезапуск" Click="Menu_Click"
+                                Tag="M20,12 A8,8 0 1 1 17.6,6.3 M20,3 V8 H15"/>
+                        <Button x:Name="MenuShutdown" Style="{StaticResource BpMenuItem}" Content="Выключить ПК" Click="Menu_Click"
+                                Tag="M12,3 V12 M6.3,6.3 A8,8 0 1 0 17.7,6.3"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2">
+                        <Border Padding="14,10" CornerRadius="14" Background="#14FFFFFF" HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="9" Height="9" Fill="{DynamicResource Accent}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock x:Name="MenuProfileText" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextSoft}"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="B / Esc — закрыть меню" FontSize="12" Foreground="{DynamicResource TextMuted}" Margin="4,14,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
